@@ -1,4 +1,3 @@
-import { mountBackdrop } from "./engine"
 import { type SceneName, sceneLoaders } from "./scenes"
 
 interface StartOptions {
@@ -33,9 +32,9 @@ export function startBackdrops({ idle = defaultIdle }: StartOptions = {}) {
 
     idle(() => {
       load()
-        .then((mod) => {
+        .then((mount) => {
           if (current !== generation) return
-          teardown = mountBackdrop(canvas, mod.default())
+          teardown = mount(canvas)
         })
         // A failed chunk (e.g. a stale tab after a deploy) just means no backdrop.
         .catch(() => {})
