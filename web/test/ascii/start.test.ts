@@ -2,19 +2,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const teardown = vi.fn()
-const mountBackdrop = vi.fn<(canvas: HTMLCanvasElement, scene: object) => () => void>(() => teardown)
-
-vi.mock("@/lib/ascii/engine", () => ({ mountBackdrop }))
+const mountBackdrop = vi.fn<(canvas: HTMLCanvasElement) => () => void>(() => teardown)
 
 let release: () => void = () => {}
 vi.mock("@/lib/ascii/scenes", () => ({
   sceneLoaders: {
-    clouds: () => Promise.resolve({ default: () => ({}) }),
-    mova: () => Promise.resolve({ default: () => ({}) }),
+    clouds: () => Promise.resolve(mountBackdrop),
+    volcano: () => Promise.resolve(mountBackdrop),
     broken: () => Promise.reject(new Error("chunk failed")),
     slow: () =>
       new Promise((resolve) => {
-        release = () => resolve({ default: () => ({}) })
+        release = () => resolve(mountBackdrop)
       }),
   },
 }))
@@ -68,7 +66,7 @@ describe("startBackdrops", () => {
     document.dispatchEvent(new Event("astro:before-swap"))
     expect(teardown).toHaveBeenCalledTimes(1)
 
-    const next = page("mova")
+    const next = page("volcano")
     document.dispatchEvent(new Event("astro:page-load"))
     await flush()
 

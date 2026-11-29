@@ -12,7 +12,10 @@ const { scene } = Astro.props
   data-ascii-backdrop
   data-scene={scene}
   aria-hidden="true"
-  class="pointer-events-none fixed inset-0 z-0 h-full w-full"></canvas>
+  class:list={[
+    "pointer-events-none inset-x-0 top-0 z-0 w-full",
+    scene === "volcano" ? "absolute h-svh forced-colors:hidden" : "fixed h-full",
+  ]}></canvas>
 
 <script>
   import { startBackdrops } from "@/lib/ascii/start"
