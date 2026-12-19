@@ -1,6 +1,6 @@
 import { connectMobileTilt } from "./mobile-backdrop-tilt.js";
 
-export function mountCopperBackdrop(c, tiltControl) {
+export function mountCopperBackdrop(c) {
 
 const gl = c.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false });
 if (!gl) return;
@@ -108,7 +108,7 @@ function update(){if(frame)cancelAnimationFrame(frame);frame=0;if(!document.hidd
 addEventListener('pointermove',e=>{if(!coarse.matches) lastRayInput=performance.now();tx=e.clientX/innerWidth-.5;ty=.5-e.clientY/innerHeight;},{passive:true,signal});
 document.documentElement.addEventListener('pointerleave',()=>{tx=0;ty=0;},{signal});addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){tx=0;ty=0;}},{signal});addEventListener('pointercancel',()=>{tx=0;ty=0;},{signal});
 addEventListener('resize',resize,{passive:true,signal});document.addEventListener('visibilitychange',update,{signal});motion.addEventListener('change',update,{signal});coarse.addEventListener('change',update,{signal});
-connectMobileTilt({ coarse, motion, control: tiltControl, signal, onTilt(nextX,nextY) {
+connectMobileTilt({ coarse, motion, signal, onTilt(nextX,nextY) {
  sensorX=nextX; sensorY=nextY; lastRayInput=performance.now();
 }});
 resize();update();
