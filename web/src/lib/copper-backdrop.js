@@ -62,28 +62,28 @@ void main(){
  color+=vec3(.39,.178,.073)*textured+vec3(.12,.102,.056)*hot*falloff*(.75+n*.94+specks*.29)*mix(.52,1.,center)+vec3(.157,.069,.029)*sourceGlow;
  float vignette=1.-.33*smoothstep(.35,.8,length((uv-.5)*vec2(1.1,1.0)));
  if(lightMode>.5){
-   // Neutral woven linen; only the shaded sides of its folds are cool.
    float vignetteL=smoothstep(.22,.80,length((uv-.5)*vec2(.94,1.10)));
    vec3 cloth=mix(vec3(.977,.970,.951),vec3(.937,.932,.918),vignetteL*.58);
-   float fabricWave=.017*sin(along*6.2-time*1.10)+.007*sin(along*13.+time*.74);
-   float crease=cross+.22*along*along+fabricWave+.024*sin(along*8.6);
-   float drape=exp(-sq(along*1.65));
-   float width=.108+.031*sin(along*4.4+.9);
-   float lip=exp(-sq((crease+.059)/width))*drape;
-   float valley=exp(-sq((crease-.053)/(width*.80)))*drape;
-   float nearby=crease-.156+.089*smoothstep(-.4,.4,along);
-   float pinch=exp(-sq((nearby+.019)/.056))*exp(-sq((along+.21)*2.65));
-   float trough=exp(-sq((nearby-.037)/.062))*exp(-sq((along+.24)*2.8));
-   float relief=mix(.50,1.,center);
-   cloth=mix(cloth,vec3(.998,.994,.981),(lip*.66+pinch*.20)*relief);
-   cloth=mix(cloth,vec3(.690,.750,.820),(valley*.34+trough*.22)*relief);
+
+   // A narrow specular edge needs its own dark reflection on a pale page.
+   float ribbon=edge-.083-.022*sin(along*4.9+time*.45);
+   float metalLength=exp(-sq(along*1.94));
+   float rolloff=metalLength*mix(.36,1.,center);
+   float body=exp(-sq(ribbon*7.8))*rolloff;
+   float blueSide=exp(-sq((ribbon-.036)*17.))*rolloff;
+   float canyon=exp(-sq((ribbon-.014)*30.))*rolloff;
+   float whiteEdge=exp(-sq((ribbon+.029)*38.))*rolloff;
+   float lowGlint=exp(-sq((ribbon-.079)*62.))*rolloff*.35;
+   float polish=.95+.05*sin(along*163.+ribbon*37.+n*.42);
+   cloth=mix(cloth,vec3(.746,.800,.871),body*.58);
+   cloth=mix(cloth,vec3(.454,.532,.637),blueSide*.48+canyon*.33);
+   cloth=mix(cloth,vec3(1.,.999,.993),(whiteEdge*.91+lowGlint)*polish);
    float fan=(1.-exp(-textured*10.))*.77;
    // Same timing and angles as the copper fan; warm ivory, not painted yellow.
    cloth-=clamp(beams*falloff*1.9,0.,.60)*vec3(.007,.017,.041);
    cloth=mix(cloth,vec3(1.,.972,.852),fan);
    cloth=mix(cloth,vec3(1.,.982,.915),sourceGlow*.26);
-   float weave=(hash(floor(gl_FragCoord.xy*vec2(.57,1.)))+hash(floor(gl_FragCoord.xy*vec2(1.,.52)))-1.)*.012;
-   gl_FragColor=vec4(cloth+n*.019+weave,1.);
+   gl_FragColor=vec4(cloth+n*.020,1.);
  }else{
    gl_FragColor=vec4(color*vignette+n*.055,1.);
  }
