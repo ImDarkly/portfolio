@@ -1,4 +1,6 @@
-export function mountCopperBackdrop(c) {
+import { connectMobileTilt } from "./mobile-backdrop-tilt.js";
+
+export function mountCopperBackdrop(c, tiltControl) {
 
 const gl = c.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false });
 if (!gl) return;
@@ -93,19 +95,22 @@ function twinkle(ms){
    levels[e.ray]=Math.max(levels[e.ray],baseline[e.ray]+glow);
  }
 }
-let lastPointerMove=-Infinity;
+let lastRayInput=-Infinity, sensorX=0, sensorY=0;
 function draw(t,force=false){if(!force&&t-last<31)return;const step=last?Math.min(64,Math.max(1,t-last)):32;last=t;
-const settle=Math.min(1,Math.max(0,(t-lastPointerMove-55)/145));
+const settle=Math.min(1,Math.max(0,(t-lastRayInput-55)/145));
 const fast=1-Math.exp(-step/(215+100*settle)), buffer=1-Math.exp(-step/170), drift=1-Math.exp(-step/290);
-x+=(tx-x)*fast;y+=(ty-y)*fast;softX+=(tx-softX)*buffer;softY+=(ty-softY)*buffer;
+x+=((coarse.matches?sensorX:tx)-x)*fast;y+=((coarse.matches?sensorY:ty)-y)*fast;softX+=(tx-softX)*buffer;softY+=(ty-softY)*buffer;
 cx+=(softX-cx)*drift;cy+=(softY-cy)*drift;
 gl.uniform1f(names.tilt,motion.matches?0:cx*.065+cy*.048);
 gl.uniform1f(names.copperTilt,motion.matches?0:-x*.24-y*.17);gl.uniform1f(names.power,motion.matches ? .50 : Math.min(.66,Math.max(.49,.58-cx*.042+cy*.038)));gl.uniform1f(names.time,motion.matches?0:(t-start)/1000);if(!motion.matches)twinkle((t-start)*.68);gl.uniform1fv(names['rayLevel[0]'],motion.matches?baseline:levels);gl.uniform1f(names.textureAmount,coarse.matches?0:1);gl.drawArrays(gl.TRIANGLES,0,3);}
-function loop(t){frame=0;draw(t);if(!document.hidden&&!motion.matches)frame=requestAnimationFrame(loop);}
+function loop(t){frame=0;const still=motion.matches;draw(t,still);if(!document.hidden&&!still)frame=requestAnimationFrame(loop);}
 function update(){if(frame)cancelAnimationFrame(frame);frame=0;if(!document.hidden&&!motion.matches)frame=requestAnimationFrame(loop);else draw(performance.now(),true);}
-addEventListener('pointermove',e=>{lastPointerMove=performance.now();tx=e.clientX/innerWidth-.5;ty=.5-e.clientY/innerHeight;},{passive:true,signal});
+addEventListener('pointermove',e=>{if(!coarse.matches) lastRayInput=performance.now();tx=e.clientX/innerWidth-.5;ty=.5-e.clientY/innerHeight;},{passive:true,signal});
 document.documentElement.addEventListener('pointerleave',()=>{tx=0;ty=0;},{signal});addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){tx=0;ty=0;}},{signal});addEventListener('pointercancel',()=>{tx=0;ty=0;},{signal});
 addEventListener('resize',resize,{passive:true,signal});document.addEventListener('visibilitychange',update,{signal});motion.addEventListener('change',update,{signal});coarse.addEventListener('change',update,{signal});
+connectMobileTilt({ coarse, motion, control: tiltControl, signal, onTilt(nextX,nextY) {
+ sensorX=nextX; sensorY=nextY; lastRayInput=performance.now();
+}});
 resize();update();
 c.dataset.copperReady = '';
 return () => {

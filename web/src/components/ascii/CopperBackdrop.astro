@@ -12,16 +12,26 @@ import grainTexture from "@/assets/copper-grain.png"
   <div class="mobile-grain absolute inset-0" data-mobile-grain></div>
 </div>
 
+<button
+  type="button"
+  data-enable-tilt
+  transition:persist="copper-tilt-control"
+  class="fixed top-3 right-3 z-20 min-h-11 rounded-sm px-3 font-heading text-xs text-muted-foreground hover:text-primary focus-visible:text-primary"
+  hidden
+>
+  enable tilt
+</button>
+
 <style>
   canvas { visibility: hidden; }
   canvas[data-copper-ready] { visibility: visible; }
-  .mobile-grain { display: none; }
+  .mobile-grain, button[hidden] { display: none; }
 
   /* Use an image rather than fragment noise on touch GPUs. */
   @media (pointer: coarse) {
     canvas[data-copper-ready] + .mobile-grain {
       display: block;
-      background: var(--grain-image) repeat 0 0 / 84px 84px;
+      background: var(--grain-image) repeat 0 0 / 110px 110px;
       opacity: .20;
       mix-blend-mode: soft-light;
     }
@@ -44,7 +54,7 @@ import grainTexture from "@/assets/copper-grain.png"
     activeCanvas = canvas
     if (!canvas) return
     const mount = () => {
-      if (current === generation && canvas.isConnected) teardown = mountCopperBackdrop(canvas)
+      if (current === generation && canvas.isConnected) teardown = mountCopperBackdrop(canvas, document.querySelector("[data-enable-tilt]"))
     }
     if (typeof requestIdleCallback === "function") requestIdleCallback(mount, { timeout: 850 })
     else setTimeout(mount, 100)
