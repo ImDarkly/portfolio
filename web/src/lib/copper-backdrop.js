@@ -62,23 +62,28 @@ void main(){
  color+=vec3(.39,.178,.073)*textured+vec3(.12,.102,.056)*hot*falloff*(.75+n*.94+specks*.29)*mix(.52,1.,center)+vec3(.157,.069,.029)*sourceGlow;
  float vignette=1.-.33*smoothstep(.35,.8,length((uv-.5)*vec2(1.1,1.0)));
  if(lightMode>.5){
-   // Same sun fan as dark mode, with a bright yellow core against sky blue.
-   vec3 sky=mix(vec3(.755,.852,.955),vec3(.894,.949,.994),1.-smoothstep(.0,1.,center)*.83);
-   sky=mix(sky,vec3(.858,.921,.983),.33);
-   float fabricWave=.018*sin(along*6.4-time*1.35)+.007*sin(along*11.+time*.9);
-   float crease=cross+.22*along*along+fabricWave;
-   float clothFalloff=exp(-sq(along*1.76));
-   float fabric=exp(-sq(crease*4.6))*clothFalloff;
-   float foldLit=exp(-sq((crease+.044)*10.))*clothFalloff;
-   float foldShade=exp(-sq((crease-.065)*11.))*clothFalloff;
-   vec3 linen=vec3(.974,.984,.991)+foldLit*vec3(.063,.050,.036)-foldShade*vec3(.204,.180,.144);
-   sky=mix(sky,linen,fabric*.84);
-   float daylight=(1.-exp(-textured*11.))*.86;
-   vec3 gold=mix(vec3(1.,.823,.232),vec3(1.,.934,.570),clamp(hot*falloff*5.2,0.,1.));
-   sky=mix(sky,gold,daylight);
-   sky=mix(sky,vec3(1.,.935,.646),sourceGlow*.26);
-   float fiber=(hash(floor(gl_FragCoord.xy*vec2(.55,1.)))+hash(floor(gl_FragCoord.xy*vec2(1.,.52)))-1.)*.010;
-   gl_FragColor=vec4(sky+n*.025+fiber*fabric,1.);
+   // Neutral woven linen; only the shaded sides of its folds are cool.
+   float vignetteL=smoothstep(.22,.80,length((uv-.5)*vec2(.94,1.10)));
+   vec3 cloth=mix(vec3(.977,.970,.951),vec3(.937,.932,.918),vignetteL*.58);
+   float fabricWave=.017*sin(along*6.2-time*1.10)+.007*sin(along*13.+time*.74);
+   float crease=cross+.22*along*along+fabricWave+.024*sin(along*8.6);
+   float drape=exp(-sq(along*1.65));
+   float width=.108+.031*sin(along*4.4+.9);
+   float lip=exp(-sq((crease+.059)/width))*drape;
+   float valley=exp(-sq((crease-.053)/(width*.80)))*drape;
+   float nearby=crease-.156+.089*smoothstep(-.4,.4,along);
+   float pinch=exp(-sq((nearby+.019)/.056))*exp(-sq((along+.21)*2.65));
+   float trough=exp(-sq((nearby-.037)/.062))*exp(-sq((along+.24)*2.8));
+   float relief=mix(.50,1.,center);
+   cloth=mix(cloth,vec3(.998,.994,.981),(lip*.66+pinch*.20)*relief);
+   cloth=mix(cloth,vec3(.690,.750,.820),(valley*.34+trough*.22)*relief);
+   float fan=(1.-exp(-textured*10.))*.77;
+   // Same timing and angles as the copper fan; warm ivory, not painted yellow.
+   cloth-=clamp(beams*falloff*1.9,0.,.60)*vec3(.007,.017,.041);
+   cloth=mix(cloth,vec3(1.,.972,.852),fan);
+   cloth=mix(cloth,vec3(1.,.982,.915),sourceGlow*.26);
+   float weave=(hash(floor(gl_FragCoord.xy*vec2(.57,1.)))+hash(floor(gl_FragCoord.xy*vec2(1.,.52)))-1.)*.012;
+   gl_FragColor=vec4(cloth+n*.019+weave,1.);
  }else{
    gl_FragColor=vec4(color*vignette+n*.055,1.);
  }
