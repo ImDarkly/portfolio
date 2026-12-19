@@ -1,5 +1,6 @@
 <canvas
   data-copper-backdrop
+  transition:persist="copper-backdrop"
   aria-hidden="true"
   class="pointer-events-none fixed inset-0 z-0 h-full w-full"></canvas>
 
@@ -11,19 +12,18 @@
 <script>
   import { mountCopperBackdrop } from "@/lib/copper-backdrop.js"
 
+  let activeCanvas: HTMLCanvasElement | null = null
   let teardown: (() => void) | undefined
   let generation = 0
 
-  document.addEventListener("astro:before-swap", () => {
-    generation++
-    teardown?.()
-    teardown = undefined
-  })
-
   document.addEventListener("astro:page-load", () => {
     const canvas = document.querySelector<HTMLCanvasElement>("canvas[data-copper-backdrop]")
-    if (!canvas) return
+    if (canvas === activeCanvas) return
     const current = ++generation
+    teardown?.()
+    teardown = undefined
+    activeCanvas = canvas
+    if (!canvas) return
     const mount = () => {
       if (current === generation && canvas.isConnected) teardown = mountCopperBackdrop(canvas)
     }

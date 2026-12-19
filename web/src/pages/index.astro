@@ -2,7 +2,6 @@
 import { getImage } from "astro:assets"
 import { getCollection } from "astro:content"
 
-import CopperBackdrop from "@/components/ascii/CopperBackdrop.astro"
 import Section from "@/components/layout/Section.astro"
 import { ProjectsCarousel } from "@/components/projects/projects-carousel"
 import Contact from "@/components/sections/Contact.astro"
@@ -61,7 +60,6 @@ const projects = await Promise.all(
     type="application/ld+json"
     set:html={serializeJsonLd(personData)}
   />
-  <CopperBackdrop />
   <main
     class="relative z-10 flex min-h-svh items-center justify-center px-4 py-6 sm:px-6">
     <div
