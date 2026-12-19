@@ -61,15 +61,29 @@ void main(){
  float sourceGlow=exp(-sq(travel*3.1))*.88;
  color+=vec3(.39,.178,.073)*textured+vec3(.12,.102,.056)*hot*falloff*(.75+n*.94+specks*.29)*mix(.52,1.,center)+vec3(.157,.069,.029)*sourceGlow;
  float vignette=1.-.33*smoothstep(.35,.8,length((uv-.5)*vec2(1.1,1.0)));
- // Light mode is printed ivory, not the dark artwork inverted.
- float paperWash=exp(-dot(corner*vec2(1.64,1.88),corner*vec2(1.64,1.88))*1.65);
- vec3 lightInk=mix(vec3(.984,.976,.956),vec3(.931,.838,.744),paperWash*.76);
- lightInk-=vec3(.035,.044,.061)*(1.-vignette);
- lightInk-=vec3(.085,.126,.159)*textured;
- lightInk+=vec3(.025,.013,.003)*hot*falloff;
- lightInk=mix(lightInk,vec3(.824,.861,.884),bloom*.12*mix(.35,1.,center));
- lightInk=mix(lightInk,vec3(.998,.997,.991),highlight*.76);
- gl_FragColor=vec4(mix(color*vignette,lightInk,lightMode)+n*mix(.055,.021,lightMode),1.);
+ if(lightMode>.5){
+   // White-on-white embossing. The shape stays put; the light angle moves.
+   vec2 paper=(corner-vec2(.09,.12))*vec2(res.x/res.y,1.);
+   float track=paper.y+.39*paper.x+.20*paper.x*paper.x;
+   float relief=0.;
+   float lamp=.84+tilt*7.;
+   for(int i=0;i<3;i++){
+     float index=float(i);
+     float distance=track-index*.105;
+     float width=.021+index*.007;
+     float ridge=exp(-sq((distance+.014)/width));
+     float shadow=exp(-sq((distance-.020)/(width*1.35)));
+     relief+=ridge*.060*(2.-lamp)-shadow*(.090+index*.008)*lamp;
+   }
+   float fade=exp(-sq((paper.x+.09)*1.85)-sq((paper.y+.04)*1.25));
+   fade*=1.-smoothstep(.26,.65,corner.y);
+   vec3 cotton=vec3(.978,.980,.977);
+   cotton-=vec3(.027,.024,.021)*pow(length((uv-.5)*vec2(1.,.75)),1.6);
+   cotton+=relief*fade*vec3(.96,1.,1.05);
+   gl_FragColor=vec4(cotton+n*.019,1.);
+ }else{
+   gl_FragColor=vec4(color*vignette+n*.055,1.);
+ }
 }`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
 try{
