@@ -1,0 +1,33 @@
+<canvas
+  data-copper-backdrop
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 z-0 h-full w-full"></canvas>
+
+<style>
+  canvas { visibility: hidden; }
+  canvas[data-copper-ready] { visibility: visible; }
+</style>
+
+<script>
+  import { mountCopperBackdrop } from "@/lib/copper-backdrop.js"
+
+  let teardown: (() => void) | undefined
+  let generation = 0
+
+  document.addEventListener("astro:before-swap", () => {
+    generation++
+    teardown?.()
+    teardown = undefined
+  })
+
+  document.addEventListener("astro:page-load", () => {
+    const canvas = document.querySelector<HTMLCanvasElement>("canvas[data-copper-backdrop]")
+    if (!canvas) return
+    const current = ++generation
+    const mount = () => {
+      if (current === generation && canvas.isConnected) teardown = mountCopperBackdrop(canvas)
+    }
+    if (typeof requestIdleCallback === "function") requestIdleCallback(mount, { timeout: 850 })
+    else setTimeout(mount, 100)
+  })
+</script>
