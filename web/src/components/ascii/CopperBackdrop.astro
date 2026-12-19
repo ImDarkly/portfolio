@@ -1,12 +1,31 @@
-<canvas
-  data-copper-backdrop
-  transition:persist="copper-backdrop"
+---
+import grainTexture from "@/assets/copper-grain.png"
+---
+
+<div
   aria-hidden="true"
-  class="pointer-events-none fixed inset-0 z-0 h-full w-full"></canvas>
+  class="copper-surface pointer-events-none fixed inset-0 z-0 isolate"
+  style={`--grain-image: url("${grainTexture.src}")`}
+  transition:persist="copper-backdrop"
+>
+  <canvas data-copper-backdrop class="absolute inset-0 h-full w-full"></canvas>
+  <div class="mobile-grain absolute inset-0" data-mobile-grain></div>
+</div>
 
 <style>
   canvas { visibility: hidden; }
   canvas[data-copper-ready] { visibility: visible; }
+  .mobile-grain { display: none; }
+
+  /* Use an image rather than fragment noise on touch GPUs. */
+  @media (pointer: coarse) {
+    canvas[data-copper-ready] + .mobile-grain {
+      display: block;
+      background: var(--grain-image) repeat 0 0 / 110px 110px;
+      opacity: .20;
+      mix-blend-mode: soft-light;
+    }
+  }
 </style>
 
 <script>
