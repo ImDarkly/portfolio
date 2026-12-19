@@ -12,6 +12,24 @@ uniform float time, power, tilt, copperTilt, lightMode;
 uniform float rayLevel[7];
 float sq(float z){return z*z;}
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+// Each lobe is a soft, tapered ridge, with an off-center trough beside it.
+float duvetFold(vec2 v, vec2 origin, vec2 axis, float span, float bend, float width, float height){
+ vec2 offset=v-origin;
+ float u=dot(offset,axis);
+ float w=dot(offset,vec2(-axis.y,axis.x))-bend*u*u-.028*sin(u*7.0);
+ float taper=exp(-sq(u/span));
+ float opening=width*(.72+.35*smoothstep(-span,span,u));
+ return height*taper*(exp(-sq(w/opening))-.47*exp(-sq((w-opening*.73)/(opening*.87))));
+}
+float duvet(vec2 uv){
+ return duvetFold(uv,vec2(.10,.065),vec2(.89,-.456),.30,-.45,.107,.079)
+      + duvetFold(uv,vec2(.28,.04),vec2(.96,-.28),.19,.95,.045,.045)
+      + duvetFold(uv,vec2(-.015,.24),vec2(.63,-.78),.22,.58,.057,.040)
+      + duvetFold(uv,vec2(.89,.94),vec2(.77,-.638),.28,.77,.097,.083)
+      + duvetFold(uv,vec2(.97,.82),vec2(.38,-.925),.21,-.57,.062,.047)
+      + duvetFold(uv,vec2(.75,1.),vec2(.94,-.34),.22,.20,.052,.038);
+}
+
 void main(){
  vec2 uv=gl_FragCoord.xy/res;
  vec2 p=(gl_FragCoord.xy-.5*res)/min(res.x,res.y);
@@ -62,25 +80,20 @@ void main(){
  color+=vec3(.39,.178,.073)*textured+vec3(.12,.102,.056)*hot*falloff*(.75+n*.94+specks*.29)*mix(.52,1.,center)+vec3(.157,.069,.029)*sourceGlow;
  float vignette=1.-.33*smoothstep(.35,.8,length((uv-.5)*vec2(1.1,1.0)));
  if(lightMode>.5){
-   // White-on-white embossing. The shape stays put; the light angle moves.
-   vec2 paper=(corner-vec2(.09,.12))*vec2(res.x/res.y,1.);
-   float track=paper.y+.39*paper.x+.20*paper.x*paper.x;
-   float relief=0.;
-   float lamp=.84+tilt*7.;
-   for(int i=0;i<3;i++){
-     float index=float(i);
-     float distance=track-index*.105;
-     float width=.021+index*.007;
-     float ridge=exp(-sq((distance+.014)/width));
-     float shadow=exp(-sq((distance-.020)/(width*1.35)));
-     relief+=ridge*.060*(2.-lamp)-shadow*(.090+index*.008)*lamp;
-   }
-   float fade=exp(-sq((paper.x+.09)*1.85)-sq((paper.y+.04)*1.25));
-   fade*=1.-smoothstep(.26,.65,corner.y);
-   vec3 cotton=vec3(.978,.980,.977);
-   cotton-=vec3(.027,.024,.021)*pow(length((uv-.5)*vec2(1.,.75)),1.6);
-   cotton+=relief*fade*vec3(.96,1.,1.05);
-   gl_FragColor=vec4(cotton+n*.019,1.);
+   // Diffuse window light over matte cotton; no specular shine or traveling glow.
+   vec2 v=corner;
+   float h=duvet(v);
+   float hx=(duvet(v+vec2(.002,0.))-duvet(v-vec2(.002,0.)))*250.;
+   float hy=(duvet(v+vec2(0.,.002))-duvet(v-vec2(0.,.002)))*250.;
+   vec3 norm=normalize(vec3(-hx,-hy,1.));
+   vec3 window=normalize(vec3(-.69+tilt*.85,-.39,.94));
+   float diffuse=dot(norm,window)-window.z;
+   float morning=exp(-dot((v-vec2(.35,.03))*vec2(1.0,1.38),(v-vec2(.35,.03))*vec2(1.0,1.38))*2.3);
+   float calm=1.-.52*exp(-dot((v-vec2(.46,.51))*vec2(2.5,2.1),(v-vec2(.46,.51))*vec2(2.5,2.1))*1.6);
+   float shade=diffuse*.155*calm+min(h,0.)*.16;
+   vec3 cotton=mix(vec3(.949,.952,.949),vec3(.997,.992,.979),morning*.87);
+   float threads=(hash(floor(gl_FragCoord.xy*vec2(.56,1.)))+hash(floor(gl_FragCoord.xy*vec2(1.,.51)))-1.)*.007;
+   gl_FragColor=vec4(cotton+shade*vec3(.91,.97,1.)+n*.011+threads,1.);
  }else{
    gl_FragColor=vec4(color*vignette+n*.055,1.);
  }
