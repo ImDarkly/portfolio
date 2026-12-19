@@ -88,12 +88,18 @@ void main(){
    vec3 norm=normalize(vec3(-hx,-hy,1.));
    vec3 window=normalize(vec3(-.69+tilt*.85,-.39,.94));
    float diffuse=dot(norm,window)-window.z;
-   float morning=exp(-dot((v-vec2(.35,.03))*vec2(1.0,1.38),(v-vec2(.35,.03))*vec2(1.0,1.38))*2.3);
    float calm=1.-.52*exp(-dot((v-vec2(.46,.51))*vec2(2.5,2.1),(v-vec2(.46,.51))*vec2(2.5,2.1))*1.6);
-   float shade=diffuse*.155*calm+min(h,0.)*.16;
-   vec3 cotton=mix(vec3(.949,.952,.949),vec3(.997,.992,.979),morning*.87);
+   // Window stripes bend with the height of the fabric, not with the cursor.
+   float windowCoord=v.x+v.y*.57+h*1.12;
+   float stripes=smoothstep(.03,.78,.5+.5*cos((windowCoord-.133)*44.));
+   float patch=exp(-sq((v.x-.69+v.y*.23)*2.65)-sq((v.y-.09)*3.2));
+   float sunlight=stripes*patch*mix(.68,1.,smoothstep(-.25,.25,diffuse));
+   float shade=diffuse*.169*calm+min(h,0.)*.20;
+   vec3 cotton=vec3(.959,.966,.970)+shade*vec3(.96,.91,.84);
+   cotton=mix(cotton,vec3(1.,.992,.958),sunlight*.89);
+   cotton-=patch*(1.-stripes)*vec3(.031,.024,.016);
    float threads=(hash(floor(gl_FragCoord.xy*vec2(.56,1.)))+hash(floor(gl_FragCoord.xy*vec2(1.,.51)))-1.)*.007;
-   gl_FragColor=vec4(cotton+shade*vec3(.91,.97,1.)+n*.011+threads,1.);
+   gl_FragColor=vec4(cotton+n*.011+threads,1.);
  }else{
    gl_FragColor=vec4(color*vignette+n*.055,1.);
  }
