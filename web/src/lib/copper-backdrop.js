@@ -61,8 +61,15 @@ void main(){
  float sourceGlow=exp(-sq(travel*3.1))*.88;
  color+=vec3(.39,.178,.073)*textured+vec3(.12,.102,.056)*hot*falloff*(.75+n*.94+specks*.29)*mix(.52,1.,center)+vec3(.157,.069,.029)*sourceGlow;
  float vignette=1.-.33*smoothstep(.35,.8,length((uv-.5)*vec2(1.1,1.0)));
- vec3 lightInk=vec3(.973,.961,.942)-vec3(.10,.12,.15)*(1.-vignette)-vec3(.23,.18,.11)*highlight-vec3(.125,.205,.28)*textured-vec3(.09,.15,.22)*sourceGlow;
- gl_FragColor=vec4(mix(color*vignette,lightInk,lightMode)+n*mix(.055,.032,lightMode),1.);
+ // Light mode is printed ivory, not the dark artwork inverted.
+ float paperWash=exp(-dot(corner*vec2(1.64,1.88),corner*vec2(1.64,1.88))*1.65);
+ vec3 lightInk=mix(vec3(.984,.976,.956),vec3(.931,.838,.744),paperWash*.76);
+ lightInk-=vec3(.035,.044,.061)*(1.-vignette);
+ lightInk-=vec3(.085,.126,.159)*textured;
+ lightInk+=vec3(.025,.013,.003)*hot*falloff;
+ lightInk=mix(lightInk,vec3(.824,.861,.884),bloom*.12*mix(.35,1.,center));
+ lightInk=mix(lightInk,vec3(.998,.997,.991),highlight*.76);
+ gl_FragColor=vec4(mix(color*vignette,lightInk,lightMode)+n*mix(.055,.021,lightMode),1.);
 }`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
 try{
