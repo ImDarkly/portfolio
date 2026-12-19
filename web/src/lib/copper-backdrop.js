@@ -12,24 +12,6 @@ uniform float time, power, tilt, copperTilt, lightMode;
 uniform float rayLevel[7];
 float sq(float z){return z*z;}
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
-// Each lobe is a soft, tapered ridge, with an off-center trough beside it.
-float duvetFold(vec2 v, vec2 origin, vec2 axis, float span, float bend, float width, float height){
- vec2 offset=v-origin;
- float u=dot(offset,axis);
- float w=dot(offset,vec2(-axis.y,axis.x))-bend*u*u-.028*sin(u*7.0);
- float taper=exp(-sq(u/span));
- float opening=width*(.72+.35*smoothstep(-span,span,u));
- return height*taper*(exp(-sq(w/opening))-.47*exp(-sq((w-opening*.73)/(opening*.87))));
-}
-float duvet(vec2 uv){
- return duvetFold(uv,vec2(.10,.065),vec2(.89,-.456),.30,-.45,.107,.079)
-      + duvetFold(uv,vec2(.28,.04),vec2(.96,-.28),.19,.95,.045,.045)
-      + duvetFold(uv,vec2(-.015,.24),vec2(.63,-.78),.22,.58,.057,.040)
-      + duvetFold(uv,vec2(.89,.94),vec2(.77,-.638),.28,.77,.097,.083)
-      + duvetFold(uv,vec2(.97,.82),vec2(.38,-.925),.21,-.57,.062,.047)
-      + duvetFold(uv,vec2(.75,1.),vec2(.94,-.34),.22,.20,.052,.038);
-}
-
 void main(){
  vec2 uv=gl_FragCoord.xy/res;
  vec2 p=(gl_FragCoord.xy-.5*res)/min(res.x,res.y);
@@ -80,26 +62,23 @@ void main(){
  color+=vec3(.39,.178,.073)*textured+vec3(.12,.102,.056)*hot*falloff*(.75+n*.94+specks*.29)*mix(.52,1.,center)+vec3(.157,.069,.029)*sourceGlow;
  float vignette=1.-.33*smoothstep(.35,.8,length((uv-.5)*vec2(1.1,1.0)));
  if(lightMode>.5){
-   // Diffuse window light over matte cotton; no specular shine or traveling glow.
-   vec2 v=corner;
-   float h=duvet(v);
-   float hx=(duvet(v+vec2(.002,0.))-duvet(v-vec2(.002,0.)))*250.;
-   float hy=(duvet(v+vec2(0.,.002))-duvet(v-vec2(0.,.002)))*250.;
-   vec3 norm=normalize(vec3(-hx,-hy,1.));
-   vec3 window=normalize(vec3(-.69+tilt*.85,-.39,.94));
-   float diffuse=dot(norm,window)-window.z;
-   float calm=1.-.52*exp(-dot((v-vec2(.46,.51))*vec2(2.5,2.1),(v-vec2(.46,.51))*vec2(2.5,2.1))*1.6);
-   // Window stripes bend with the height of the fabric, not with the cursor.
-   float windowCoord=v.x+v.y*.57+h*1.12;
-   float stripes=smoothstep(.03,.78,.5+.5*cos((windowCoord-.133)*44.));
-   float patch=exp(-sq((v.x-.69+v.y*.23)*2.65)-sq((v.y-.09)*3.2));
-   float sunlight=stripes*patch*mix(.68,1.,smoothstep(-.25,.25,diffuse));
-   float shade=diffuse*.169*calm+min(h,0.)*.20;
-   vec3 cotton=vec3(.959,.966,.970)+shade*vec3(.96,.91,.84);
-   cotton=mix(cotton,vec3(1.,.992,.958),sunlight*.89);
-   cotton-=patch*(1.-stripes)*vec3(.031,.024,.016);
-   float threads=(hash(floor(gl_FragCoord.xy*vec2(.56,1.)))+hash(floor(gl_FragCoord.xy*vec2(1.,.51)))-1.)*.007;
-   gl_FragColor=vec4(cotton+n*.011+threads,1.);
+   // Same sun fan as dark mode, with a bright yellow core against sky blue.
+   vec3 sky=mix(vec3(.755,.852,.955),vec3(.894,.949,.994),1.-smoothstep(.0,1.,center)*.83);
+   sky=mix(sky,vec3(.858,.921,.983),.33);
+   float fabricWave=.018*sin(along*6.4-time*1.35)+.007*sin(along*11.+time*.9);
+   float crease=cross+.22*along*along+fabricWave;
+   float clothFalloff=exp(-sq(along*1.76));
+   float fabric=exp(-sq(crease*4.6))*clothFalloff;
+   float foldLit=exp(-sq((crease+.044)*10.))*clothFalloff;
+   float foldShade=exp(-sq((crease-.065)*11.))*clothFalloff;
+   vec3 linen=vec3(.974,.984,.991)+foldLit*vec3(.063,.050,.036)-foldShade*vec3(.204,.180,.144);
+   sky=mix(sky,linen,fabric*.84);
+   float daylight=(1.-exp(-textured*11.))*.86;
+   vec3 gold=mix(vec3(1.,.823,.232),vec3(1.,.934,.570),clamp(hot*falloff*5.2,0.,1.));
+   sky=mix(sky,gold,daylight);
+   sky=mix(sky,vec3(1.,.935,.646),sourceGlow*.26);
+   float fiber=(hash(floor(gl_FragCoord.xy*vec2(.55,1.)))+hash(floor(gl_FragCoord.xy*vec2(1.,.52)))-1.)*.010;
+   gl_FragColor=vec4(sky+n*.025+fiber*fabric,1.);
  }else{
    gl_FragColor=vec4(color*vignette+n*.055,1.);
  }
