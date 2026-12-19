@@ -13,7 +13,7 @@ export function ProjectSlide({ project, priority = false }: ProjectSlideProps) {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-[16/9] flex-col justify-end gap-2 bg-background/95 p-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-[16/9] flex-col justify-end gap-2 bg-linear-to-b from-background/12 via-background/40 to-background/85 p-4 dark:from-background/4 dark:via-background/22 dark:to-background/68 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
       >
         <span className="font-sans text-xs leading-5 lowercase text-foreground sm:text-sm">
           {project.description}
@@ -36,7 +36,7 @@ export function ProjectSlide({ project, priority = false }: ProjectSlideProps) {
         alt=""
         width={1600}
         height={900}
-        className="aspect-[16/9] w-full object-cover"
+        className="aspect-[16/9] w-full object-cover transition-opacity group-hover:opacity-70 group-focus-visible:opacity-70 dark:group-hover:opacity-45 dark:group-focus-visible:opacity-45 motion-reduce:transition-none"
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
       />

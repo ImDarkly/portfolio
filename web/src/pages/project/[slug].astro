@@ -2,7 +2,6 @@
 import { getImage, Image } from "astro:assets"
 import { getCollection, render } from "astro:content"
 
-import AsciiBackdrop from "@/components/ascii/AsciiBackdrop.astro"
 import ArrowLeftLine from "@/components/icons/ArrowLeftLine.astro"
 import ArrowRightLine from "@/components/icons/ArrowRightLine.astro"
 import TechTag from "@/components/ui/TechTag.astro"
@@ -43,11 +42,9 @@ const ogImage = await getImage({
   description={description}
   image={ogImage.src}
 >
-  <AsciiBackdrop scene="clouds" />
   <main
     class="relative z-10 flex min-h-svh items-center justify-center px-4 py-6 sm:px-6">
     <div
-      data-ascii-layout
       class="flex w-full max-w-2xl flex-col gap-5 text-left"
     >
       <a
@@ -127,7 +124,7 @@ const ogImage = await getImage({
                   href={liveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  class="inline-flex items-center gap-2 border border-primary bg-primary px-4 py-2 font-heading text-xs text-primary-foreground lowercase transition-colors hover:bg-emerald-800 dark:border-emerald-500 dark:bg-emerald-500 dark:text-background dark:hover:bg-emerald-500/90"
+                  class="inline-flex items-center gap-2 border border-primary bg-primary px-4 py-2 font-heading text-xs text-primary-foreground lowercase transition-colors hover:bg-primary/90"
                 >
                   live demo
                   <ArrowRightLine />
