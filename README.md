@@ -1,5 +1,7 @@
 A portfolio website built with Astro, React, TypeScript, Tailwind CSS, and MDX.
 
+![Portfolio home page: name, short bio, skills and contact links on the left, and the project carousel showing Space2Study on the right](docs/images/home.jpg)
+
 ## Overview
 
 Static portfolio with a carousel of featured projects. Projects are authored as MDX files and rendered at build time. Deployed as a static site.
