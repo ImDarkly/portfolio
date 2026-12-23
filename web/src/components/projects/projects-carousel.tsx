@@ -35,11 +35,11 @@ export function ProjectsCarousel({ projects }: ProjectsCarouselProps) {
         </div>
       </div>
       <div className="relative">
-        <CarouselContent className="-ml-4">
+        <CarouselContent className="ml-0">
           {projects.map((project, index) => (
             <CarouselItem
               key={project.title}
-              className="basis-full pl-4"
+              className="basis-full pl-0"
               aria-label={`${index + 1} of ${projects.length}`}
             >
               <ProjectSlide project={project} priority={index === 0} />
