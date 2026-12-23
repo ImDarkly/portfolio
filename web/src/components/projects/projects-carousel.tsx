@@ -73,18 +73,17 @@ export function ProjectsCarousel({ projects }: ProjectsCarouselProps) {
           ))}
         </div>
         <div className="flex gap-2 max-sm:hidden">
-          <CarouselPrevious className="static translate-x-0 translate-y-0 max-lg:size-11" />
-          <CarouselNext className="static translate-x-0 translate-y-0 max-lg:size-11" />
+          <CarouselPrevious className="max-lg:size-11" />
+          <CarouselNext className="max-lg:size-11" />
         </div>
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {projects[selected]?.title}, {selected + 1} of {projects.length}
       </p>
-      <CarouselContent className="ml-0">
+      <CarouselContent>
         {projects.map((project, index) => (
           <CarouselItem
             key={project.slug}
-            className="pl-0"
             aria-label={`${index + 1} of ${projects.length}`}
           >
             <ProjectSlide

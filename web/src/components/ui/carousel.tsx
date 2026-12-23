@@ -13,7 +13,6 @@ type UseCarouselParameters = Parameters<typeof useEmblaCarousel>
 type CarouselContextProps = {
   carouselRef: ReturnType<typeof useEmblaCarousel>[0]
   api: CarouselApi | undefined
-  orientation: "horizontal" | "vertical"
   scrollPrev: () => void
   scrollNext: () => void
   canScrollPrev: boolean
@@ -35,24 +34,14 @@ function useCarousel() {
 function Carousel({
   opts,
   setApi,
-  plugins,
-  orientation = "horizontal",
   className,
   children,
   ...props
 }: React.ComponentProps<"div"> & {
   opts?: UseCarouselParameters[0]
-  plugins?: UseCarouselParameters[1]
-  orientation?: "horizontal" | "vertical"
   setApi?: (api: CarouselApi) => void
 }) {
-  const [carouselRef, api] = useEmblaCarousel(
-    {
-      ...opts,
-      axis: orientation === "horizontal" ? "x" : "y",
-    },
-    plugins
-  )
+  const [carouselRef, api] = useEmblaCarousel(opts)
   const [canScrollPrev, setCanScrollPrev] = React.useState(false)
   const [canScrollNext, setCanScrollNext] = React.useState(false)
 
@@ -107,7 +96,6 @@ function Carousel({
       value={{
         carouselRef,
         api,
-        orientation,
         scrollPrev,
         scrollNext,
         canScrollPrev,
@@ -129,17 +117,13 @@ function Carousel({
 }
 
 function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
-  const { carouselRef, orientation } = useCarousel()
+  const { carouselRef } = useCarousel()
 
   return (
     <div ref={carouselRef} className="overflow-hidden">
       <div
         data-slot="carousel-content"
-        className={cn(
-          "flex",
-          orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col",
-          className
-        )}
+        className={cn("flex", className)}
         {...props}
       />
     </div>
@@ -147,18 +131,12 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
-  const { orientation } = useCarousel()
-
   return (
     <div
       data-slot="carousel-item"
       role="group"
       aria-roledescription="slide"
-      className={cn(
-        "min-w-0 shrink-0 grow-0 basis-full",
-        orientation === "horizontal" ? "pl-4" : "pt-4",
-        className
-      )}
+      className={cn("min-w-0 shrink-0 grow-0 basis-full", className)}
       {...props}
     />
   )
@@ -174,10 +152,9 @@ function CarouselPrevious({
     <Button
       data-slot="carousel-previous"
       type="button"
-      variant="outline"
       size="icon"
       className={cn(
-        "absolute left-0 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 rounded-none border-border bg-background text-foreground shadow-none",
+        "border-border bg-background text-foreground",
         className
       )}
       disabled={!canScrollPrev}
@@ -200,10 +177,9 @@ function CarouselNext({
     <Button
       data-slot="carousel-next"
       type="button"
-      variant="outline"
       size="icon"
       className={cn(
-        "absolute right-0 top-1/2 z-20 translate-x-1/2 -translate-y-1/2 rounded-none border-border bg-background text-foreground shadow-none",
+        "border-border bg-background text-foreground",
         className
       )}
       disabled={!canScrollNext}
