@@ -73,8 +73,8 @@ export function ProjectsCarousel({ projects }: ProjectsCarouselProps) {
           ))}
         </div>
         <div className="flex gap-2 max-sm:hidden">
-          <CarouselPrevious className="static translate-x-0 translate-y-0 max-lg:size-11" />
-          <CarouselNext className="static translate-x-0 translate-y-0 max-lg:size-11" />
+          <CarouselPrevious className="max-lg:size-11" />
+          <CarouselNext className="max-lg:size-11" />
         </div>
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">
