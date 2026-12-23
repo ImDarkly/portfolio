@@ -32,7 +32,7 @@ export function ProjectSlide({ project, priority = false }: ProjectSlideProps) {
       <img
         src={project.image.src}
         srcSet={project.image.srcSet}
-        sizes="(min-width: 672px) 672px, calc(100vw - 2rem)"
+        sizes="(min-width: 1024px) 492px, (min-width: 672px) 672px, calc(100vw - 2rem)"
         alt=""
         width={1600}
         height={900}
