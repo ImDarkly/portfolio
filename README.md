@@ -34,6 +34,14 @@ portfolio/
     └── package.json
 ```
 
+## Decisions
+
+- **Astro with one React island.** The site is mostly static content, so Astro ships plain HTML and only the project carousel loads React.
+- **Projects as MDX in a content collection.** Adding a project takes one file and a cover image, and the schema in `web/src/content.config.ts` rejects invalid frontmatter at build time.
+- **Content integrity check.** The build fails if a project has no slug or image, or reuses another project's slug, so a broken project page can't ship.
+- **Required environment variables.** Production builds fail if `PUBLIC_GITHUB`, `PUBLIC_LINKEDIN` or `PUBLIC_EMAIL` is missing, so the contact links are never empty.
+- **Checks on every pull request.** CI runs lint, type checks, tests, a build and Lighthouse budgets, so regressions show up before merging.
+
 ## Getting Started
 
 ### Prerequisites
