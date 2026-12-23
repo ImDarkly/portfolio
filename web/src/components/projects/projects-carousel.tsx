@@ -80,10 +80,11 @@ export function ProjectsCarousel({ projects }: ProjectsCarouselProps) {
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {projects[selected]?.title}, {selected + 1} of {projects.length}
       </p>
-      <CarouselContent>
+      <CarouselContent className="ml-0">
         {projects.map((project, index) => (
           <CarouselItem
             key={project.slug}
+            className="pl-0"
             aria-label={`${index + 1} of ${projects.length}`}
           >
             <ProjectSlide
