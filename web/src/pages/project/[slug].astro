@@ -18,8 +18,17 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props
-const { title, description, note, tech, image, coverAlt, githubUrl, liveUrl } =
-  entry.data
+const {
+  title,
+  description,
+  note,
+  period,
+  tech,
+  image,
+  coverAlt,
+  githubUrl,
+  liveUrl,
+} = entry.data
 const neighbours = getProjectNeighbours(
   (await getCollection("projects")).map(({ data }) => data),
   entry.data.slug
@@ -88,6 +97,14 @@ const ogImage = await getImage({
                 class="max-w-3xl font-sans text-sm leading-6 text-muted-foreground"
               >
                 {note}
+              </p>
+            ) : null
+          }
+
+          {
+            period ? (
+              <p class="font-sans text-sm leading-6 text-muted-foreground lowercase">
+                {period}
               </p>
             ) : null
           }
