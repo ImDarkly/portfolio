@@ -102,6 +102,7 @@ coverAlt: "Optional description of what the cover shows"
 githubUrl: "https://github.com/you/project"
 liveUrl: "https://project.example.com"
 note: "Optional note"
+period: "Jan – Mar 2026"
 order: 1
 hideFromHome: false
 slug: "project-name"
@@ -119,6 +120,7 @@ slug: "project-name"
 | `githubUrl` | URL |
 | `liveUrl` | URL (optional) |
 | `note` | String (optional) |
+| `period` | String (optional, when the project was worked on) |
 | `order` | Positive integer |
 | `hideFromHome` | Boolean (optional, default `false`) |
 | `slug` | Lowercase kebab-case string |

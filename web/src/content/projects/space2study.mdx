@@ -4,13 +4,15 @@ description: "Platform connecting students with tutors for personalized educatio
 summary: "Education platform connecting students and tutors"
 tech: ["React", "TypeScript", "Vitest", "Jest", "Node.js", "Express"]
 image: ./space2study-cover.png
-coverAlt: "Space2Study landing page with the headline “The secret of getting ahead is getting started” and a “Get started for free” button"
+coverAlt: "Space2Study tutor onboarding, subjects step: computer science chosen as the category, with web design and cybersecurity added as subjects"
 githubUrl: "https://github.com/Space2Study-UA-4284-team-01/Client-mvp"
-note: "Built with 6-person team (SoftServe IT Academy)"
+note: "Team project (SoftServe IT Academy)"
+period: "Mar – Apr 2026"
 order: 1
 slug: "space2study"
 ---
 
-- Worked in a 6-person team at SoftServe IT Academy.
-- Built reusable components and page layouts.
-- Wrote unit tests with Vitest on the frontend and Jest on the backend.
+- Built the subjects, language and photo steps of the onboarding flow, plus the role switcher, sort menu and "How It Works" section.
+- Fixed a race in the photo step: each upload gets its own id, so a slow resize can't overwrite a photo picked after it.
+- On the backend, added an endpoint for subject names by category and fixed a crash when only one category was sent.
+- Wrote unit tests for four frontend components with Vitest and for the backend offer service with Jest.

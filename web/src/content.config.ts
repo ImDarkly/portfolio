@@ -15,6 +15,7 @@ const projects = defineCollection({
       liveUrl: z.url().optional(),
       githubUrl: z.url(),
       note: z.string().optional(),
+      period: z.string().optional(),
       order: z.number().int().positive(),
       hideFromHome: z.boolean().default(false),
       slug: z
