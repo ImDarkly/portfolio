@@ -40,8 +40,11 @@ const projects = await Promise.all(
         title: entry.data.title,
         slug: entry.data.slug,
         summary: entry.data.summary,
-        description: entry.data.description,
+        note: entry.data.note,
+        period: entry.data.period,
         tech: entry.data.tech,
+        liveUrl: entry.data.liveUrl,
+        githubUrl: entry.data.githubUrl,
         image: {
           src: cover.src,
           srcSet: cover.srcSet.attribute,
