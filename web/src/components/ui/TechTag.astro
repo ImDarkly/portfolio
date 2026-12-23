@@ -1,12 +1,22 @@
 ---
 type Props = {
   label: string
+  href?: string
+  title?: string
 }
 
-const { label } = Astro.props
+const { label, href, title } = Astro.props
+const Tag = href ? "a" : "span"
 ---
 
-<span
-  class="border border-border px-2 py-1 font-heading text-[11px] text-foreground lowercase"
-  >{label}</span
+<Tag
+  href={href}
+  title={title}
+  class:list={[
+    "border border-border px-2 py-1 font-heading text-[11px] text-foreground lowercase",
+    href &&
+      "inline-flex items-center justify-center transition-colors hover:border-primary hover:text-primary max-lg:min-h-11 max-lg:min-w-11",
+  ]}
 >
+  {label}<slot />
+</Tag>

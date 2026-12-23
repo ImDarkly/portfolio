@@ -1,12 +1,32 @@
 ---
+import { getCollection } from "astro:content"
+
 import Section from "@/components/layout/Section.astro"
 import TechTag from "@/components/ui/TechTag.astro"
+import { getSkillProjects, skills } from "@/lib/skills"
 
-const skills = ["react", "typescript", "next.js", "tailwind css", "node.js"]
+const projects = (await getCollection("projects")).map(({ data }) => data)
 ---
 
 <Section label="skills" hideHeading>
   <div class="flex flex-wrap gap-2">
-    {skills.map((skill) => <TechTag label={skill} />)}
+    {
+      skills.map((skill) => {
+        const matches = getSkillProjects(skill, projects)
+        const [first] = matches
+
+        return first ? (
+          <TechTag
+            label={skill}
+            href={`/project/${first.slug}`}
+            title={`used in ${matches.map(({ title }) => title.toLowerCase()).join(", ")}`}
+          >
+            <span class="sr-only">, see {first.title} project</span>
+          </TechTag>
+        ) : (
+          <TechTag label={skill} />
+        )
+      })
+    }
   </div>
 </Section>

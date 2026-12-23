@@ -16,7 +16,17 @@ type ProjectsCarouselProps = {
 
 export function ProjectsCarousel({ projects }: ProjectsCarouselProps) {
   return (
-    <Carousel className="w-full" opts={{ loop: true }} aria-label="projects">
+    <Carousel
+      className="w-full"
+      opts={{
+        loop: true,
+        // CSS can't reach Embla's JS-driven slide, so jump instead.
+        breakpoints: {
+          "(prefers-reduced-motion: reduce)": { duration: 0 },
+        },
+      }}
+      aria-label="projects"
+    >
       <div className="mb-4 flex items-center justify-between">
         <CarouselFraction />
         <div className="flex gap-2">
