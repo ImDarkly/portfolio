@@ -3,17 +3,28 @@ import type { ProjectCard } from "./types"
 type ProjectSlideProps = {
   project: ProjectCard
   priority?: boolean
+  active: boolean
 }
 
 const linkClass =
   "text-foreground underline decoration-foreground/30 underline-offset-2 transition-colors hover:text-primary hover:decoration-primary max-lg:inline-flex max-lg:min-h-11 max-lg:min-w-11 max-lg:items-center"
 
-export function ProjectSlide({ project, priority = false }: ProjectSlideProps) {
+export function ProjectSlide({
+  project,
+  priority = false,
+  active,
+}: ProjectSlideProps) {
+  // Links in slides that are scrolled out of view stay out of the tab order.
+  const tabIndex = active ? undefined : -1
   const details = [project.note, project.period].filter(Boolean).join(" · ")
 
   return (
     <div className="flex flex-col gap-2">
-      <a href={`/project/${project.slug}`} className="group block w-full">
+      <a
+        href={`/project/${project.slug}`}
+        tabIndex={tabIndex}
+        className="group block w-full"
+      >
         <img
           src={project.image.src}
           srcSet={project.image.srcSet}
@@ -48,6 +59,7 @@ export function ProjectSlide({ project, priority = false }: ProjectSlideProps) {
             href={project.liveUrl}
             target="_blank"
             rel="noreferrer"
+            tabIndex={tabIndex}
             className={linkClass}
           >
             live demo<span className="sr-only"> of {project.title}</span>
@@ -57,6 +69,7 @@ export function ProjectSlide({ project, priority = false }: ProjectSlideProps) {
           href={project.githubUrl}
           target="_blank"
           rel="noreferrer"
+          tabIndex={tabIndex}
           className={linkClass}
         >
           github<span className="sr-only"> repository of {project.title}</span>
