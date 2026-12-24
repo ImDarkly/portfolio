@@ -7,7 +7,10 @@ export type ProjectCard = {
   title: string
   slug: string
   summary: string
-  description: string
+  note?: string
+  period?: string
   tech: string[]
+  liveUrl?: string
+  githubUrl: string
   image: ProjectImage
 }
